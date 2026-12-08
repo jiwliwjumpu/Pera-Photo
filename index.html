@@ -957,7 +957,10 @@
     // =========================================================================
     // 6. ภาพประกอบ SVG สำหรับกล้อง ฟิล์ม 
     // =========================================================================
-    function (cam) {
+        // =========================================================================
+    // 6. ภาพประกอบ SVG สำหรับกล้องและฟิล์ม
+    // =========================================================================
+    function renderCameraSvg(cam) {
       if (cam.id === 'instax-mini-liplay-plus') {
         return `
           <svg viewBox="0 0 220 120" class="w-full h-28 mx-auto">
@@ -1496,8 +1499,17 @@
         .join('');
     }
 
-    function renderPaymentSection() {
-      
+      function renderPaymentSection() {
+         const p = state.payment || DEFAULT_PAYMENT;
+         const bankEl = document.getElementById('display-bank-name');
+         const accNumEl = document.getElementById('display-account-number');
+         const accNameEl = document.getElementById('display-account-name');
+         const noteEl = document.getElementById('display-payment-note');
+
+         if (bankEl) bankEl.textContent = p.bankName || DEFAULT_PAYMENT.bankName;
+         if (accNumEl) accNumEl.textContent = p.accountNumber || DEFAULT_PAYMENT.accountNumber;
+         if (accNameEl) accNameEl.textContent = p.accountName || DEFAULT_PAYMENT.accountName;
+         if (noteEl) noteEl.textContent = p.note || DEFAULT_PAYMENT.note;
     }
 
     function renderAll() {
