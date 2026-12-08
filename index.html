@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pera Photo — ระบบจองคิวเช่ากล้องและฟิล์ม Instax เรียลไทม์ข้ามเครื่อง</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    body {
+      font-family: 'Noto Sans Thai', 'Inter', sans-serif;
+      background-color: #faf4ef;
+      color: #5c4946;
+      overflow-x: hidden;
+    }
+
+    .font-pera {
+      font-family: 'Fredoka', 'Noto Sans Thai', sans-serif;
+    }
+
+    .polka-cream-bg {
+      background-color: #faf4ef;
+      background-image: radial-gradient(#cfc2ba 1.8px, transparent 1.8px);
+      background-size: 26px 26px;
+    }
+
+    .blush-panel {
+      background-color: #f6e1e4;
+      background-image: radial-gradient(rgba(143, 117, 113, 0.14) 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+    }
+
+    .pera-card {
+      background: rgba(255, 252, 250, 0.96);
+      border: 2px solid #eed6da;
+      box-shadow: 0 10px 26px -10px rgba(140, 99, 106, 0.2), 0 4px 10px -4px rgba(110, 92, 88, 0.08);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .pera-card:hover {
+      transform: translateY(-3px);
+      border-color: #d9a7b0;
+      box-shadow: 0 16px 32px -12px rgba(140, 99, 106, 0.28), 0 6px 14px -4px rgba(110, 92, 88, 0.12);
+    }
+
+    .pera-btn {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .pera-btn:active {
+      transform: scale(0.97);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+    .live-dot {
+      animation: pulseDot 1.8s infinite ease-in-out;
+    }
+
+    @keyframes toastPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-anim {
+      animation: toastPop 0.24s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="polka-cream-bg min-h-screen flex flex-col">
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
+
+  <!-- ส่วนหัว (Header) พร้อมสถานะ CLOUD SYNC -->
+  <header class="sticky top-0 z-40 bg-[#fffaf7]/95 backdrop-blur-md border-b-2 border-[#ebd2d6] shadow-2xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="px-4 py-1.5 rounded-full bg-[#cbbcb4] text-[#56433e] font-pera font-bold text-lg sm:text-xl shadow-inner border border-[#b9a79e] shrink-0">
+              Pera Photo
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-base sm:text-lg text-[#5c4946]">กล้องที่มีให้เช่า 📸</span>
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#f6e1e4] text-[#7c535b] border border-[#e5c2c8]">
+                  มีฟิล์ม Instax จำหน่ายแยก
+                </span>
+              </div>
+              <p class="text-xs text-[#7d6864]">
+                ระบบจองคิวกล้อง & ฟิล์ม Instax · ซิงค์คิวเรียลไทม์ข้ามเครื่องอัตโนมัติ ☁️
+              </p>
+            </div>
+          </div>
+
+          <a
+            href="#booking-section"
+            class="md:hidden pera-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#b87d89] hover:bg-[#a46975] text-white text-xs font-semibold shadow-sm"
+          >
+            <span>จองคิว</span>
+            <span>✦</span>
+          </a>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between md:justify-end gap-2 sm:gap-2.5 pt-2 md:pt-0 border-t md:border-t-0 border-[#f0dce0]">
+          <div id="sync-badge-box" class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
+            <span id="sync-badge-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot"></span>
+            <span id="sync-badge-label" class="text-xs font-bold text-emerald-700 tracking-wide">CLOUD SYNC</span>
+            <span class="text-[11px] text-emerald-700/80 hidden sm:inline">• อัปเดตล่าสุด:</span>
+            <span id="last-sync-time" class="text-[11px] font-semibold text-emerald-800">--:--:--</span>
+          </div>
+
+          <a
+            href="#payment-section"
+            class="pera-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#f6e1e4] hover:bg-[#ecd0d5] text-[#6d464f] border border-[#e2bac2] text-xs font-bold cursor-pointer"
+          >
+            <span>💰</span>
+            <span>ช่องทางชำระเงิน</span>
+          </a>
+
+          <button
+            id="btn-simulate-live"
+            type="button"
+            class="pera-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#c48a96] to-[#9b849e] hover:from-[#b37784] hover:to-[#88708c] text-white text-xs font-semibold shadow-xs cursor-pointer"
+          >
+            <span>⚡</span>
+            <span>จำลองคิวเข้าใหม่</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- แบนเนอร์ต้อนรับสไตล์ Pera Photo -->
+  <section class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6">
+    <div class="rounded-3xl blush-panel border-2 border-[#e7c7cd] p-5 sm:p-6 shadow-xs">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#cbbcb4] text-[#56433e] text-xs font-bold shadow-2xs">
+            <span>Pera Photo</span>
+            <span>•</span>
+            <span>กล้องที่มีให้เช่า 📸</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold text-[#533f3b]">
+            จองคิวเช่ากล้องดิจิตอล & Instax พร้อมซิงค์คิวเรียลไทม์ทุกเครื่อง
+          </h1>
+          <p class="text-xs sm:text-sm text-[#6e5854] leading-relaxed">
+            รองรับแพ็กเกจ <strong>1 Day / 3 Day / 5 Day</strong> หรือกำหนดช่วงวันเองได้ · ตรวจสอบวันชนอัตโนมัติพร้อมแนะนำวันว่างถัดไป และซิงค์ข้อมูลข้ามมือถือ/iPad/คอมพิวเตอร์ทันที
+          </p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+          <div class="bg-[#fffbfa] rounded-2xl border border-[#e7c7cd] px-3.5 py-2.5 text-center">
+            <div id="stat-total-cams" class="text-lg sm:text-xl font-bold text-[#a96875]">5</div>
+            <div class="text-[11px] text-[#7c6561]">รุ่นกล้องให้เช่า</div>
+          </div>
+          <div class="bg-[#fffbfa] rounded-2xl border border-[#dfd2c9] px-3.5 py-2.5 text-center">
+            <div id="stat-active-queues" class="text-lg sm:text-xl font-bold text-[#6f5a55]">0</div>
+            <div class="text-[11px] text-[#7c6561]">คิวทั้งหมด</div>
+          </div>
+          <div class="bg-[#fffbfa] rounded-2xl border border-emerald-200 px-3.5 py-2.5 text-center">
+            <div id="stat-available-now" class="text-lg sm:text-xl font-bold text-emerald-700">0</div>
+            <div class="text-[11px] text-[#7c6561]">ว่างตามวันที่เลือก</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- เนื้อหาหลัก -->
+  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-8 flex-1">
+    <!-- หมวดที่ 1: กล้องที่มีให้เช่า (5 รุ่น) -->
+    <section id="catalog-section" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-[#533f3b] flex items-center gap-2">
+            <span>กล้องที่มีให้เช่า 📸</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-[#78615d]">
+            คลิกเลือกรุ่นกล้องเพื่อเปิดในฟอร์มจอง พร้อมดูรายการอุปกรณ์ที่จะได้รับครบถ้วน
+          </p>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-[#68524e] bg-[#fffbfa] px-3.5 py-1.5 rounded-full border border-[#e7c7cd] self-start sm:self-auto">
+          <span>เช็กคิวตามช่วงวัน:</span>
+          <span id="catalog-date-range-label" class="font-bold text-[#a4616f]"></span>
+        </div>
+      </div>
+
+      <div id="camera-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- หมวดที่ 2: ฟิล์ม Instax จำหน่ายแยก -->
+    <section id="film-section" class="rounded-3xl blush-panel border-2 border-[#e7c7cd] p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#e3c1c8] pb-3.5">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-[#533f3b] flex items-center gap-2">
+            <span>🎞️ ฟิล์ม Instax (จำหน่ายแยก / แอดออนในใบจอง)</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-[#6e5854]">
+            เลือกจำนวนกล่องฟิล์มที่ต้องการซื้อเพิ่มได้ในฟอร์มจองด้านล่าง · แบบมีลายไม่ใช่ลายการ์ตูน (เช่น Candy Pop, Shiny Star, Heart Sketch, Spray Art)
+          </p>
+        </div>
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-[#fffbfa] text-[#7c535b] border border-[#e2c2c8] self-start sm:self-auto">
+          กล่องละ 10 แผ่น (Instax Mini)
+        </span>
+      </div>
+
+      <div id="film-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- หมวดที่ 3: ฟอร์มจองคิว + กระดานคิวเรียลไทม์ -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- คอลัมน์ซ้าย: ฟอร์มจองกล้อง + ฟิล์ม Instax -->
+      <section id="booking-section" class="lg:col-span-6 pera-card rounded-3xl p-5 sm:p-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-[#f0dce0] pb-3.5">
+          <div>
+            <h2 class="text-lg font-bold text-[#533f3b]">
+              ฟอร์มจองคิวกล้อง & ฟิล์ม Instax
+            </h2>
+            <p class="text-xs text-[#7c6561] mt-0.5">
+              เลือกแพ็กเกจ 1 / 3 / 5 วัน หรือกำหนดวันเองได้ · คำนวณยอดรวมอัตโนมัติ
+            </p>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#f6e1e4] text-[#7c535b] border border-[#e5c2c8]">
+            Pera Photo
+          </span>
+        </div>
+
+        <form id="booking-form" class="space-y-4">
+          <div>
+            <label for="camera-select" class="block text-xs font-bold text-[#5c4946] mb-1.5">
+              1. เลือกรุ่นกล้อง *
+            </label>
+            <select
+              id="camera-select"
+              class="w-full rounded-2xl border-2 border-[#e7c7cd] bg-[#fffbfa] px-3.5 py-2.5 text-sm font-medium text-[#533f3b] focus:outline-none focus:border-[#c48a96] transition"
+            ></select>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-bold text-[#5c4946]">
+                2. เลือกแพ็กเกจวันเช่า หรือกำหนดวันเอง *
+              </label>
+              <span id="mode-indicator" class="text-[11px] font-semibold text-[#9d5e6b]"></span>
+            </div>
+            <div id="duration-preset-buttons" class="grid grid-cols-4 gap-2"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="start-date" class="block text-xs font-bold text-[#5c4946] mb-1.5">
+                วันที่รับกล้อง *
+              </label>
+              <input
+                type="date"
+                id="start-date"
+                required
+                class="w-full rounded-2xl border-2 border-[#e7c7cd] bg-[#fffbfa] px-3 py-2 text-sm text-[#533f3b] focus:outline-none focus:border-[#c48a96] transition"
+              />
+            </div>
+            <div>
+              <label for="end-date" class="block text-xs font-bold text-[#5c4946] mb-1.5">
+                วันที่คืนกล้อง <span id="end-date-hint" class="font-normal text-[#876f6b]">(คำนวณอัตโนมัติ)</span>
+              </label>
+              <input
+                type="date"
+                id="end-date"
+                required
+                class="w-full rounded-2xl border-2 border-[#e7c7cd] bg-[#fffbfa] px-3 py-2 text-sm text-[#533f3b] focus:outline-none focus:border-[#c48a96] transition"
+              />
+            </div>
+          </div>
+
+          <div id="overlap-status-box" class="rounded-2xl border-2 p-3.5 text-xs transition-all"></div>
+
+          <!-- แอดออนฟิล์ม Instax -->
+          <div class="rounded-2xl bg-[#faf4ef] border-2 border-[#e8d2d6] p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[#533f3b]">3. เพิ่มฟิล์ม Instax จำหน่ายแยก (ไม่บังคับ)</span>
+              <span class="text-[11px] text-[#7c6561]">เลือกจำนวนกล่อง</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-2xl bg-white border border-[#e7c7cd] p-3 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-[#533f3b]">แบบธรรมดา (สีขาว)</div>
+                  <div class="text-xs font-semibold text-[#9d5e6b]">กล่องละ 360 บาท</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-film-step="plain:-1"
+                    class="pera-btn w-7 h-7 rounded-full bg-[#f6e1e4] hover:bg-[#ecc9cf] text-[#5c4946] font-bold text-sm cursor-pointer"
+                  >-</button>
+                  <span id="qty-film-plain" class="w-5 text-center text-xs font-bold text-[#533f3b]">0</span>
+                  <button
+                    type="button"
+                    data-film-step="plain:1"
+                    class="pera-btn w-7 h-7 rounded-full bg-[#cbbcb4] hover:bg-[#b9a79e] text-[#4e3b36] font-bold text-sm cursor-pointer"
+                  >+</button>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-white border border-[#e7c7cd] p-3 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-[#533f3b]">แบบมีลาย (ไม่ใช่การ์ตูน)</div>
+                  <div class="text-xs font-semibold text-[#9d5e6b]">กล่องละ 400 บาท</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-film-step="patterned:-1"
+                    class="pera-btn w-7 h-7 rounded-full bg-[#f6e1e4] hover:bg-[#ecc9cf] text-[#5c4946] font-bold text-sm cursor-pointer"
+                  >-</button>
+                  <span id="qty-film-patterned" class="w-5 text-center text-xs font-bold text-[#533f3b]">0</span>
+                  <button
+                    type="button"
+                    data-film-step="patterned:1"
+                    class="pera-btn w-7 h-7 rounded-full bg-[#cbbcb4] hover:bg-[#b9a79e] text-[#4e3b36] font-bold text-sm cursor-pointer"
+                  >+</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="patterned-design-wrapper" class="hidden pt-1">
+              <label for="film-design-select" class="block text-[11px] font-bold text-[#6d5450] mb-1">
+                เลือกลายฟิล์มแบบมีลาย (ไม่ใช่ลายการ์ตูน)
+              </label>
+              <select
+                id="film-design-select"
+                class="w-full rounded-xl border border-[#dfc0c6] bg-white px-3 py-2 text-xs font-medium text-[#533f3b] focus:outline-none focus:border-[#c48a96]"
+              >
+                <option value="Candy Pop">Candy Pop</option>
+                <option value="Shiny Star">Shiny Star</option>
+                <option value="Heart Sketch">Heart Sketch</option>
+                <option value="Spray Art">Spray Art</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="customer-name" class="block text-xs font-bold text-[#5c4946] mb-1.5">
+                ชื่อผู้จอง *
+              </label>
+              <input
+                type="text"
+                id="customer-name"
+                required
+                placeholder="เช่น น้องแพรวา"
+                class="w-full rounded-2xl border-2 border-[#e7c7cd] bg-[#fffbfa] px-3 py-2 text-sm text-[#533f3b] placeholder:text-[#b4a19d] focus:outline-none focus:border-[#c48a96] transition"
+              />
+            </div>
+            <div>
+              <label for="customer-ig" class="block text-xs font-bold text-[#5c4946] mb-1.5">
+                IG / ช่องทางติดต่อ *
+              </label>
+              <input
+                type="text"
+                id="customer-ig"
+                required
+                placeholder="เช่น @praewa.pera"
+                class="w-full rounded-2xl border-2 border-[#e7c7cd] bg-[#fffbfa] px-3 py-2 text-sm text-[#533f3b] placeholder:text-[#b4a19d] focus:outline-none focus:border-[#c48a96] transition"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="booking-notes" class="block text-xs font-bold text-[#5c4946] mb-1.5">
+              หมายเหตุเพิ่มเติม (จุดรับ-คืน / เวลานัดรับ)
+            </label>
+            <input
+              type="text"
+              id="booking-notes"
+              placeholder="เช่น นัดรับช่วงบ่าย ขอเช็กความพร้อมกล้องและที่ชาร์จค่ะ"
+              class="w-full rounded-2xl border-2 border-[#e7c7cd] bg-[#fffbfa] px-3 py-2 text-sm text-[#533f3b] placeholder:text-[#b4a19d] focus:outline-none focus:border-[#c48a96] transition"
+            />
+          </div>
+
+          <div class="rounded-2xl blush-panel border-2 border-[#e3c1c8] p-4 flex items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="text-xs font-bold text-[#533f3b]">สรุปยอดชำระทั้งหมด</div>
+              <div id="price-breakdown-text" class="text-[11px] text-[#6e5854]"></div>
+            </div>
+            <div id="total-price-display" class="text-2xl font-extrabold text-[#9b5866] shrink-0">0 บาท</div>
+          </div>
+
+          <button
+            id="submit-booking-btn"
+            type="submit"
+            class="pera-btn w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-[#b87684] to-[#9b6c7b] hover:from-[#a76573] hover:to-[#895b6a] text-white font-bold text-sm shadow-md cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span>📸</span>
+            <span>ยืนยันจองคิว Pera Photo (ซิงค์ข้ามทุกเครื่อง)</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- คอลัมน์ขวา: กระดานคิวเรียลไทม์ + ฟีดสด -->
+      <div class="lg:col-span-6 space-y-6">
+        <section class="pera-card rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#f0dce0] pb-3.5">
+            <div>
+              <h2 class="text-lg font-bold text-[#533f3b]">
+                📋 กระดานคิวเช่าเรียลไทม์ (Live Queue Board)
+              </h2>
+              <p class="text-xs text-[#7c6561] mt-0.5">
+                อัปเดตสดทุกเครื่องที่เปิดอยู่ · เปลี่ยนสถานะคิวได้ทันที
+              </p>
+            </div>
+
+            <select
+              id="filter-camera"
+              class="rounded-xl border border-[#e2c2c8] bg-[#faf4ef] px-3 py-1.5 text-xs font-semibold text-[#5c4946] focus:outline-none focus:border-[#c48a96] self-start sm:self-auto"
+            >
+              <option value="ALL">ทุกรุ่นกล้อง</option>
+            </select>
+          </div>
+
+          <div id="queue-board-list" class="space-y-3"></div>
+        </section>
+
+        <section class="pera-card rounded-3xl p-5 sm:p-6 space-y-3.5">
+          <div class="flex items-center justify-between border-b border-[#f0dce0] pb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot"></span>
+              <h2 class="text-base sm:text-lg font-bold text-[#533f3b]">
+                ฟีดอัปเดตคิวเรียลไทม์ (Live Activity Feed)
+              </h2>
+            </div>
+            <span class="text-[11px] font-semibold text-[#7c535b] bg-[#f6e1e4] border border-[#e5c2c8] px-2.5 py-0.5 rounded-full">
+              Firebase Firestore Live
+            </span>
+          </div>
+          <div id="activity-feed-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- หมวดที่ 4: ช่องทางการชำระเงิน (แก้ไขรูป QR และข้อมูลบัญชีเองได้ + ซิงค์ข้ามเครื่อง) -->
+    <section id="payment-section" class="rounded-3xl blush-panel border-2 border-[#e7c7cd] p-5 sm:p-7 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e3c1c8] pb-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-[#cbbcb4] text-[#56433e] text-xs font-bold">
+            <span>Pera Photo</span>
+            <span>•</span>
+            <span>💰 ช่องทางการชำระเงิน 💸</span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-bold text-[#533f3b]">
+            สแกน QR Code หรือโอนเงินผ่านบัญชีธนาคาร (ซิงค์รูป QR ทุกเครื่อง)
+          </h2>
+        </div>
+
+        <button
+          id="toggle-edit-payment-btn"
+          type="button"
+          class="pera-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#9e6471] hover:bg-[#87505c] text-white text-xs font-bold shadow-xs cursor-pointer self-start sm:self-auto"
+        >
+          <span>✏️</span>
+          <span>แก้ไขช่องทางชำระเงิน / เปลี่ยนรูป QR</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- การ์ดแสดง QR Code -->
+        <div class="lg:col-span-5 flex flex-col items-center">
+          <div class="w-full max-w-xs rounded-3xl bg-[#fffbfa] border-2 border-[#e5c2c8] p-5 shadow-sm flex flex-col items-center text-center space-y-3">
+            <div class="text-xs font-bold text-[#7c535b] bg-[#f6e1e4] px-3 py-1 rounded-full">
+              สแกน QR เพื่อชำระค่าเช่า / ฟิล์ม
+            </div>
+
+            <div id="qr-preview-container" class="w-56 h-56 rounded-2xl bg-white border-2 border-dashed border-[#dfc0c6] flex items-center justify-center overflow-hidden p-2">
+              <!-- แสดงรูป QR ที่อัปโหลด หรือ QR Default -->
+            </div>
+
+            <div class="text-xs font-bold text-[#9b5866]">
+              ยอดที่ต้องโอนตามใบจอง: <span id="payment-live-amount" class="underline">0 บาท</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- รายละเอียดบัญชี + แผงแก้ไข -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="rounded-3xl bg-[#fffbfa] border-2 border-[#e5c2c8] p-5 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span id="display-bank-name" class="text-base sm:text-lg font-extrabold text-emerald-700">
+                ธนาคารกสิกรไทย
+              </span>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                พร้อมรับโอน
+              </span>
+            </div>
+
+            <div class="rounded-2xl bg-[#faf4ef] border border-[#e7c7cd] p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-[11px] text-[#7c6561]">เลขที่บัญชี</div>
+                <div id="display-account-number" class="text-lg sm:text-xl font-extrabold tracking-wider text-[#533f3b]">
+                  062-398-8406
+                </div>
+              </div>
+              <button
+                id="copy-account-btn"
+                type="button"
+                class="pera-btn px-3.5 py-2 rounded-xl bg-[#cbbcb4] hover:bg-[#b9a79e] text-[#4e3b36] text-xs font-bold cursor-pointer shrink-0"
+              >
+                📋 คัดลอกเลขบัญชี
+              </button>
+            </div>
+
+            <div class="space-y-1 text-xs sm:text-sm text-[#5c4946]">
+              <div>
+                <span class="text-[#7c6561]">ชื่อบัญชี:</span>
+                <strong id="display-account-name" class="text-[#533f3b]">อรนิภา ศุระศรางค์</strong>
+              </div>
+              <div id="display-payment-note" class="text-xs text-[#7c6561] pt-1">
+                โอนแล้วส่งสลิปทาง IG เพื่อยืนยันคิวเช่ากล้องของ Pera Photo ได้เลยค่ะ 📸
+              </div>
+            </div>
+          </div>
+
+          <!-- ฟอร์มแก้ไขช่องทางการชำระเงินและอัปโหลดรูป QR (ซ่อนอยู่จนกว่าจะกดแก้ไข) -->
+          <form id="payment-edit-form" class="hidden rounded-3xl bg-[#fffbfa] border-2 border-[#b87684] p-5 space-y-3.5 shadow-md">
+            <div class="flex items-center justify-between border-b border-[#f0dce0] pb-2">
+              <span class="text-sm font-bold text-[#533f3b]">✏️ แก้ไขข้อมูลช่องทางการชำระเงิน & รูป QR</span>
+              <button
+                id="close-edit-payment-btn"
+                type="button"
+                class="text-xs font-bold text-[#8d7672] hover:text-[#533f3b] cursor-pointer"
+              >✕ ปิด</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-[#5c4946] mb-1">ชื่อธนาคาร</label>
+                <input
+                  type="text"
+                  id="edit-bank-name"
+                  class="w-full rounded-xl border border-[#dfc0c6] bg-[#faf4ef] px-3 py-2 text-xs font-medium text-[#533f3b]"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#5c4946] mb-1">เลขที่บัญชี</label>
+                <input
+                  type="text"
+                  id="edit-account-number"
+                  class="w-full rounded-xl border border-[#dfc0c6] bg-[#faf4ef] px-3 py-2 text-xs font-medium text-[#533f3b]"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-[#5c4946] mb-1">ชื่อบัญชี</label>
+                <input
+                  type="text"
+                  id="edit-account-name"
+                  class="w-full rounded-xl border border-[#dfc0c6] bg-[#faf4ef] px-3 py-2 text-xs font-medium text-[#533f3b]"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#5c4946] mb-1">อัปโหลดรูป QR Code ใหม่</label>
+                <input
+                  type="file"
+                  id="edit-qr-file"
+                  accept="image/*"
+                  class="w-full rounded-xl border border-[#dfc0c6] bg-[#faf4ef] px-2.5 py-1.5 text-xs text-[#533f3b] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#f6e1e4] file:text-[#7c535b]"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#5c4946] mb-1">หรือวางลิงก์รูปภาพ QR (URL)</label>
+              <input
+                type="text"
+                id="edit-qr-url"
+                placeholder="https://... (ถ้าอัปโหลดไฟล์ด้านบน ช่องนี้จะอัปเดตให้อัตโนมัติ)"
+                class="w-full rounded-xl border border-[#dfc0c6] bg-[#faf4ef] px-3 py-2 text-xs font-medium text-[#533f3b]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#5c4946] mb-1">ข้อความแนะนำการโอน / ส่งสลิป</label>
+              <input
+                type="text"
+                id="edit-payment-note"
+                class="w-full rounded-xl border border-[#dfc0c6] bg-[#faf4ef] px-3 py-2 text-xs font-medium text-[#533f3b]"
+              />
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+              <button
+                id="reset-qr-default-btn"
+                type="button"
+                class="pera-btn px-3 py-2 rounded-xl bg-white border border-[#dfc0c6] text-xs font-semibold text-[#6d5450] cursor-pointer"
+              >
+                ใช้ QR ค่าเริ่มต้น
+              </button>
+              <button
+                type="submit"
+                class="pera-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer"
+              >
+                💾 บันทึกและซิงค์ทุกเครื่อง
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ส่วนท้าย -->
+  <footer class="mt-10 border-t-2 border-[#ebd2d6] bg-[#fffaf7]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#78615d]">
+      <div class="flex items-center gap-2">
+        <span class="px-3 py-0.5 rounded-full bg-[#cbbcb4] text-[#56433e] font-pera font-bold">Pera Photo</span>
+        <span>กล้องที่มีให้เช่า 📸 • ฟิล์ม Instax จำหน่ายแยก</span>
+      </div>
+      <div>
+        แพ็กเกจ 1 / 3 / 5 วัน หรือกำหนดวันเอง • ซิงค์คิวเรียลไทม์ข้ามเครื่อง (Firebase Firestore)
+      </div>
+    </div>
+  </footer>
+
+  <!-- Firebase SDK (Compat สำหรับใช้งานในไฟล์ HTML เดี่ยว) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    // =========================================================================
+    // 1. ตั้งค่าเชื่อมต่อ Firebase Cloud Firestore (โปรเจกต์ jiwliwcamera)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyARdu7swELcJ5pUrSqK4nw22mGJbZyii20",
+      authDomain: "jiwliwcamera.firebaseapp.com",
+      databaseURL: "https://jiwliwcamera-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "jiwliwcamera",
+      storageBucket: "jiwliwcamera.firebasestorage.app",
+      messagingSenderId: "808609116075",
+      appId: "1:808609116075:web:68c18c1c6e61c2e8222cee",
+      measurementId: "G-1SV5CHK11P"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // แยกคอลเลกชันเฉพาะของ Pera Photo เพื่อไม่ให้ปนกับข้อมูลร้านอื่น
+    const bookingsCol = db.collection('pera_photo_bookings');
+    const feedsCol = db.collection('pera_photo_feeds');
+    const paymentDocRef = db.collection('pera_photo_settings').doc('payment_channel');
+
+    // =========================================================================
+    // 2. ข้อมูลกล้อง ราคา และอุปกรณ์ของ Pera Photo
+    // =========================================================================
+    const CAMERAS = [
+      {
+        id: 'canon-ixy650-ixus285hs',
+        name: 'Canon Ixy650 / Ixus285hs',
+        prices: { 1: 300, 3: 800, 5: 1200 },
+        bodyColor: '#2d292a',
+        trimColor: '#9ca3af',
+        accessories: ['กระเป๋า', 'กล้อง', 'แบต', 'เมม', 'ที่ชาร์จ', 'ที่ดึงรูปภาพ'],
+        extraNote: null
+      },
+      {
+        id: 'canon-ixus115hs',
+        name: 'Canon Ixus115hs',
+        prices: { 1: 250, 3: 600, 5: 850 },
+        bodyColor: '#c0268d',
+        trimColor: '#e5e7eb',
+        accessories: ['กระเป๋า', 'กล้อง', 'แบต', 'เมม', 'ที่ชาร์จ', 'ที่ดึงรูปภาพ'],
+        extraNote: null
+      },
+      {
+        id: 'instax-mini-liplay-plus',
+        name: 'Instax mini Liplay+',
+        prices: { 1: 300, 3: 750, 5: 1100 },
+        bodyColor: '#c7beae',
+        trimColor: '#8d8274',
+        accessories: ['กระเป๋า', 'กล้อง', 'เมม', 'ที่ชาร์จ'],
+        extraNote: 'ไม่มีที่ดึงรูปภาพ มี WiFi ในตัว • ไม่รวมฟิล์ม มีฟิล์มจำหน่ายแยก'
+      },
+      {
+        id: 'canon-ixus95is',
+        name: 'Canon Ixus95is',
+        prices: { 1: 250, 3: 600, 5: 850 },
+        bodyColor: '#b8bec6',
+        trimColor: '#f3f4f6',
+        accessories: ['กระเป๋า', 'กล้อง', 'แบต', 'เมม', 'ที่ชาร์จ', 'ที่ดึงรูปภาพ'],
+        extraNote: null
+      },
+      {
+        id: 'canon-powershot-s200',
+        name: 'Canon PowerShot S200',
+        prices: { 1: 300, 3: 800, 5: 1200 },
+        bodyColor: '#f8fafc',
+        trimColor: '#cbd5e1',
+        accessories: ['กระเป๋า', 'กล้อง', 'แบต', 'เมม', 'ที่ชาร์จ', 'ที่ดึงรูปภาพ'],
+        extraNote: null
+      }
+    ];
+
+    const INSTAX_FILMS = [
+      {
+        id: 'plain',
+        title: 'ฟิล์ม Instax แบบธรรมดา (สีขาว)',
+        price: 360,
+        desc: 'แบบธรรมดากล่องละ 360 บาท (สีขาว) สำหรับกล้อง Instax Mini'
+      },
+      {
+        id: 'patterned',
+        title: 'ฟิล์ม Instax แบบมีลาย (ไม่ใช่ลายการ์ตูน)',
+        price: 400,
+        desc: 'แบบมีลายกล่องละ 400 บาท (ไม่ใช่ลายการ์ตูน) — เช่น Candy Pop, Shiny Star, Heart Sketch, Spray Art'
+      }
+    ];
+
+    const PATTERNED_DESIGNS = ['Candy Pop', 'Shiny Star', 'Heart Sketch', 'Spray Art'];
+
+    const QUEUE_STATUSES = [
+      { key: 'รอยืนยันคิว', badgeClass: 'bg-amber-100 text-amber-800 border-amber-200' },
+      { key: 'ยืนยันคิวแล้ว', badgeClass: 'bg-sky-100 text-sky-800 border-sky-200' },
+      { key: 'กำลังใช้งาน', badgeClass: 'bg-[#f6e1e4] text-[#834f5a] border-[#e2bac2]' },
+      { key: 'คืนกล้องแล้ว', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
+    ];
+
+    const DEFAULT_PAYMENT = {
+      bankName: 'ธนาคารกสิกรไทย',
+      accountNumber: '062-398-8406',
+      accountName: 'อรนิภา ศุระศรางค์',
+      note: 'โอนแล้วส่งสลิปทาง IG เพื่อยืนยันคิวเช่ากล้องของ Pera Photo ได้เลยค่ะ 📸',
+      qrImage: ''
+    };
+
+    // =========================================================================
+    // 3. ฟังก์ชันจัดการวันที่และคำนวณราคา
+    // =========================================================================
+    function formatDateISO(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDaysISO(isoDateStr, daysToAdd) {
+      const [y, m, d] = isoDateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + daysToAdd);
+      return formatDateISO(dt);
+    }
+
+    function diffDaysInclusive(startStr, endStr) {
+      if (!startStr || !endStr) return 1;
+      const [sy, sm, sd] = startStr.split('-').map(Number);
+      const [ey, em, ed] = endStr.split('-').map(Number);
+      const tStart = Date.UTC(sy, sm - 1, sd);
+      const tEnd = Date.UTC(ey, em - 1, ed);
+      const diff = Math.floor((tEnd - tStart) / 86400000) + 1;
+      return Math.max(1, diff);
+    }
+
+    function formatThaiDate(isoDateStr) {
+      if (!isoDateStr) return '-';
+      const [y, m, d] = isoDateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('th-TH', {
+        day: 'numeric',
+        month: 'short',
+        year: '2-digit'
+      });
+    }
+
+    function getNowTimeStr() {
+      return new Date().toLocaleTimeString('th-TH', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+    }
+
+    function isDateRangeOverlap(startA, endA, startB, endB) {
+      return startA <= endB && endA >= startB;
+    }
+
+    function calculateCameraRentalPrice(camera, totalDays) {
+      if (totalDays <= 1) return camera.prices[1];
+      if (totalDays === 3) return camera.prices[3];
+      if (totalDays === 5) return camera.prices[5];
+
+      let remaining = totalDays;
+      let cost = 0;
+      const perDayRate = Math.round(camera.prices[1]);
+
+      while (remaining > 0) {
+        if (remaining >= 5) {
+          cost += camera.prices[5];
+          remaining -= 5;
+        } else if (remaining >= 3) {
+          cost += camera.prices[3];
+          remaining -= 3;
+        } else {
+          if (remaining === 2 && camera.prices[3] - camera.prices[1] < perDayRate * 2) {
+            cost += Math.min(perDayRate * 2, camera.prices[3]);
+            remaining -= 2;
+          } else {
+            cost += perDayRate * remaining;
+            remaining = 0;
+          }
+        }
+      }
+      return cost;
+    }
+
+    function calculateFilmTotal(plainQty, patternedQty) {
+      return (Number(plainQty) || 0) * 360 + (Number(patternedQty) || 0) * 400;
+    }
+
+    // =========================================================================
+    // 4. สถานะแอปพลิเคชันและการซิงค์ข้อมูลข้ามเครื่องแบบเรียลไทม์
+    // =========================================================================
+    const todayISO = formatDateISO(new Date());
+
+    let state = {
+      bookings: [],
+      feeds: [],
+      payment: { ...DEFAULT_PAYMENT },
+      selectedCameraId: CAMERAS[0].id,
+      durationMode: '3',
+      startDate: todayISO,
+      endDate: addDaysISO(todayISO, 2),
+      filmPlainQty: 0,
+      filmPatternedQty: 0,
+      filmPatternDesign: 'Candy Pop',
+      lastSync: getNowTimeStr(),
+      isFirstBookingsLoad: true
+    };
+
+    function setSyncBadge(connected, labelText) {
+      const box = document.getElementById('sync-badge-box');
+      const dot = document.getElementById('sync-badge-dot');
+      const label = document.getElementById('sync-badge-label');
+      if (connected) {
+        box.className = 'flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot';
+        label.className = 'text-xs font-bold text-emerald-700 tracking-wide';
+        label.textContent = labelText || 'CLOUD SYNC';
+      } else {
+        box.className = 'flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+        label.className = 'text-xs font-bold text-amber-800 tracking-wide';
+        label.textContent = labelText || 'CONNECTING...';
+      }
+    }
+
+    async function pushCloudFeed(text, tag = 'LIVE') {
+      try {
+        await feedsCol.add({
+          text,
+          tag,
+          time: getNowTimeStr(),
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          createdMs: Date.now()
+        });
+      } catch (err) {
+        console.error('Feed sync error:', err);
+      }
+    }
+
+    function startCrossDeviceSync() {
+      setSyncBadge(false, 'CONNECTING...');
+
+      // 1) ซิงค์รายการคิวเช่าข้ามเครื่องแบบเรียลไทม์
+      bookingsCol.onSnapshot(
+        (snapshot) => {
+          const items = snapshot.docs.map((doc) => ({
+            id: doc.id,
+            ...doc.data()
+          }));
+          // เรียงคิวใหม่สุดขึ้นก่อน
+          items.sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
+
+          state.bookings = items;
+          state.lastSync = getNowTimeStr();
+          setSyncBadge(true, 'CLOUD SYNC');
+          renderAll();
+
+          if (!state.isFirstBookingsLoad) {
+            showToast('ซิงค์คิวอัปเดตสดข้ามเครื่องแล้ว ☁️', 'info');
+          }
+          state.isFirstBookingsLoad = false;
+        },
+        (error) => {
+          console.error('Bookings onSnapshot error:', error);
+          setSyncBadge(false, 'SYNC ERROR');
+          showToast('เชื่อมต่อ Firestore ไม่สำเร็จ กรุณาตรวจสอบ Firestore Rules', 'warn');
+        }
+      );
+
+      // 2) ซิงค์ฟีดอัปเดตข้ามเครื่อง
+      feedsCol.onSnapshot(
+        (snapshot) => {
+          const feedItems = snapshot.docs.map((doc) => ({
+            id: doc.id,
+            ...doc.data()
+          }));
+          feedItems.sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
+          state.feeds = feedItems.slice(0, 30);
+          renderActivityFeed();
+        },
+        (error) => {
+          console.error('Feeds onSnapshot error:', error);
+        }
+      );
+
+      // 3) ซิงค์ช่องทางการชำระเงิน (QR Code + เลขบัญชี) ข้ามเครื่อง
+      paymentDocRef.onSnapshot(
+        (docSnap) => {
+          if (docSnap.exists) {
+            state.payment = { ...DEFAULT_PAYMENT, ...docSnap.data() };
+          } else {
+            state.payment = { ...DEFAULT_PAYMENT };
+          }
+          renderPaymentSection();
+        },
+        (error) => {
+          console.error('Payment onSnapshot error:', error);
+        }
+      );
+    }
+
+    // =========================================================================
+    // 5. ฟังก์ชันตรวจวันชนและแนะนำวันว่างถัดไป
+    // =========================================================================
+    function getCameraById(id) {
+      return CAMERAS.find((c) => c.id === id) || CAMERAS[0];
+    }
+
+    function findOverlappingBookings(cameraId, startDate, endDate) {
+      return state.bookings.filter((b) => {
+        if (b.cameraId !== cameraId) return false;
+        if (b.status === 'คืนกล้องแล้ว') return false;
+        return isDateRangeOverlap(startDate, endDate, b.startDate, b.endDate);
+      });
+    }
+
+    function findNextAvailableRange(cameraId, desiredStartDate, durationDays) {
+      let candidateStart = desiredStartDate;
+      for (let i = 0; i < 60; i++) {
+        const candidateEnd = addDaysISO(candidateStart, durationDays - 1);
+        if (findOverlappingBookings(cameraId, candidateStart, candidateEnd).length === 0) {
+          return { startDate: candidateStart, endDate: candidateEnd };
+        }
+        candidateStart = addDaysISO(candidateStart, 1);
+      }
+      return null;
+    }
+
+    function getCameraAvailabilityStatus(cameraId, startDate, endDate) {
+      const activeQueues = state.bookings.filter(
+        (b) => b.cameraId === cameraId && b.status !== 'คืนกล้องแล้ว'
+      );
+      const overlaps = findOverlappingBookings(cameraId, startDate, endDate);
+
+      if (overlaps.length > 0) {
+        return {
+          label: 'คิวชนช่วงนี้',
+          badgeClass: 'bg-rose-100 text-rose-700 border-rose-200',
+          dotClass: 'bg-rose-500',
+          queueCount: activeQueues.length
+        };
+      }
+      if (activeQueues.length > 0) {
+        return {
+          label: 'ว่างช่วงนี้ (มีคิวอื่น)',
+          badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
+          dotClass: 'bg-amber-500',
+          queueCount: activeQueues.length
+        };
+      }
+      return {
+        label: 'ว่างพร้อมจอง',
+        badgeClass: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+        dotClass: 'bg-emerald-500',
+        queueCount: 0
+      };
+    }
+
+    // =========================================================================
+    // 6. ภาพประกอบ SVG สำหรับกล้อง ฟิล์ม และ QR ค่าเริ่มต้น
+    // =========================================================================
+    function renderCameraSvg(cam) {
+      if (cam.id === 'instax-mini-liplay-plus') {
+        return `
+          <svg viewBox="0 0 220 120" class="w-full h-28 mx-auto">
+            <rect x="74" y="12" width="72" height="96" rx="14" fill="${cam.bodyColor}" stroke="#8d8274" stroke-width="2.5"/>
+            <rect x="82" y="20" width="22" height="14" rx="4" fill="#ebe3d5" stroke="#9e9284" stroke-width="1.5"/>
+            <circle cx="114" cy="60" r="21" fill="#dcd3c4" stroke="#8d8274" stroke-width="2.5"/>
+            <circle cx="114" cy="60" r="11" fill="#292524"/>
+            <circle cx="110" cy="56" r="3.5" fill="#ffffff" opacity="0.7"/>
+            <circle cx="114" cy="92" r="7" fill="#ebe3d5" stroke="#8d8274" stroke-width="1.5"/>
+            <text x="126" y="27" text-anchor="middle" fill="#5c4946" font-size="7.5" font-weight="bold">LiPlay+</text>
+          </svg>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 220 120" class="w-full h-28 mx-auto">
+          <rect x="34" y="24" width="152" height="74" rx="14" fill="${cam.bodyColor}" stroke="${cam.trimColor}" stroke-width="3"/>
+          <rect x="150" y="33" width="22" height="12" rx="3" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5"/>
+          <circle cx="122" cy="61" r="26" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2.5"/>
+          <circle cx="122" cy="61" r="18" fill="#1f2937"/>
+          <circle cx="122" cy="61" r="9" fill="#0f172a"/>
+          <circle cx="116" cy="55" r="3.5" fill="#ffffff" opacity="0.75"/>
+          <text x="68" y="65" text-anchor="middle" fill="${cam.id === 'canon-powershot-s200' ? '#4b5563' : '#f9fafb'}" font-size="8.5" font-weight="bold">CANON</text>
+        </svg>
+      `;
+    }
+
+    function renderFilmSvg(filmId) {
+      if (filmId === 'plain') {
+        return `
+          <svg viewBox="0 0 110 110" class="w-20 h-20 shrink-0">
+            <rect x="20" y="14" width="70" height="84" rx="8" fill="#ffffff" stroke="#d6c5be" stroke-width="2.5"/>
+            <rect x="28" y="24" width="54" height="46" rx="4" fill="#f6e1e4" stroke="#e2c2c8" stroke-width="1.5"/>
+            <text x="55" y="51" text-anchor="middle" fill="#835961" font-size="9" font-weight="bold">INSTAX</text>
+            <text x="55" y="84" text-anchor="middle" fill="#6d5854" font-size="8" font-weight="bold">WHITE • 10</text>
+          </svg>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 110 110" class="w-20 h-20 shrink-0">
+          <rect x="20" y="14" width="70" height="84" rx="8" fill="#fff5f7" stroke="#dfa9b4" stroke-width="2.5"/>
+          <rect x="28" y="24" width="54" height="46" rx="4" fill="#fde2e8"/>
+          <circle cx="42" cy="38" r="5" fill="#f472b6" opacity="0.8"/>
+          <circle cx="68" cy="40" r="6" fill="#fbbf24" opacity="0.85"/>
+          <circle cx="55" cy="55" r="5" fill="#a78bfa" opacity="0.8"/>
+          <text x="55" y="84" text-anchor="middle" fill="#8c4f5c" font-size="7.5" font-weight="bold">PATTERN • 10</text>
+        </svg>
+      `;
+    }
+
+    function renderDefaultQrSvg() {
+      return `
+        <svg viewBox="0 0 140 140" class="w-full h-full">
+          <rect width="140" height="140" fill="#ffffff"/>
+          <rect x="12" y="12" width="36" height="36" fill="none" stroke="#1f2937" stroke-width="6"/>
+          <rect x="22" y="22" width="16" height="16" fill="#1f2937"/>
+          <rect x="92" y="12" width="36" height="36" fill="none" stroke="#1f2937" stroke-width="6"/>
+          <rect x="102" y="22" width="16" height="16" fill="#1f2937"/>
+          <rect x="12" y="92" width="36" height="36" fill="none" stroke="#1f2937" stroke-width="6"/>
+          <rect x="22" y="102" width="16" height="16" fill="#1f2937"/>
+          <rect x="58" y="14" width="8" height="8" fill="#1f2937"/>
+          <rect x="72" y="22" width="10" height="10" fill="#1f2937"/>
+          <rect x="58" y="38" width="12" height="8" fill="#1f2937"/>
+          <rect x="16" y="58" width="12" height="10" fill="#1f2937"/>
+          <rect x="36" y="64" width="10" height="14" fill="#1f2937"/>
+          <rect x="92" y="58" width="14" height="10" fill="#1f2937"/>
+          <rect x="114" y="66" width="12" height="14" fill="#1f2937"/>
+          <rect x="60" y="94" width="12" height="12" fill="#1f2937"/>
+          <rect x="80" y="104" width="16" height="10" fill="#1f2937"/>
+          <rect x="106" y="96" width="18" height="22" fill="#1f2937"/>
+          <rect x="56" y="56" width="28" height="28" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+          <text x="70" y="73" text-anchor="middle" fill="#047857" font-size="8" font-weight="bold">PERA</text>
+        </svg>
+      `;
+    }
+
+    // ย่อขนาดรูป QR ก่อนอัปโหลดขึ้น Firestore เพื่อให้ซิงค์ข้ามเครื่องได้รวดเร็วและไม่เกินขนาดเอกสาร
+    function compressImageToDataUrl(file, maxSize = 480) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSize || h > maxSize) {
+              if (w > h) {
+                h = Math.round((h * maxSize) / w);
+                w = maxSize;
+              } else {
+                w = Math.round((w * maxSize) / h);
+                h = maxSize;
+              }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.85));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // 7. ฟังก์ชันเรนเดอร์ UI ทั้งหมด
+    // =========================================================================
+    function getEffectiveEndDate() {
+      if (state.durationMode === '1') return state.startDate;
+      if (state.durationMode === '3') return addDaysISO(state.startDate, 2);
+      if (state.durationMode === '5') return addDaysISO(state.startDate, 4);
+      return state.endDate < state.startDate ? state.startDate : state.endDate;
+    }
+
+    function renderStatsAndCatalog() {
+      const effectiveEnd = getEffectiveEndDate();
+      const totalDays = diffDaysInclusive(state.startDate, effectiveEnd);
+
+      document.getElementById('last-sync-time').textContent = state.lastSync;
+      document.getElementById('stat-total-cams').textContent = CAMERAS.length;
+      document.getElementById('stat-active-queues').textContent = state.bookings.length;
+
+      const availableCount = CAMERAS.filter(
+        (c) => findOverlappingBookings(c.id, state.startDate, effectiveEnd).length === 0
+      ).length;
+      document.getElementById('stat-available-now').textContent = availableCount;
+
+      document.getElementById('catalog-date-range-label').textContent =
+        `${formatThaiDate(state.startDate)} – ${formatThaiDate(effectiveEnd)} (${totalDays} วัน)`;
+
+      const grid = document.getElementById('camera-grid');
+      grid.innerHTML = CAMERAS.map((cam) => {
+        const avail = getCameraAvailabilityStatus(cam.id, state.startDate, effectiveEnd);
+        const isSelected = cam.id === state.selectedCameraId;
+
+        const accessoriesHtml = cam.accessories
+          .map(
+            (acc) =>
+              `<span class="px-2 py-0.5 rounded-full bg-[#faf4ef] border border-[#e6d3d7] text-[11px] font-medium text-[#5c4946]">${escapeHtml(acc)}</span>`
+          )
+          .join('');
+
+        return `
+          <div
+            data-select-camera="${cam.id}"
+            class="pera-card rounded-3xl p-5 flex flex-col justify-between cursor-pointer ${
+              isSelected ? 'ring-2 ring-[#b87684] border-[#b87684] bg-[#fff8f9]' : ''
+            }"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${avail.badgeClass}">
+                  <span class="w-2 h-2 rounded-full ${avail.dotClass}"></span>
+                  <span>${avail.label}</span>
+                </span>
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#f6e1e4] text-[#7c535b]">
+                  คิวรอ: ${avail.queueCount}
+                </span>
+              </div>
+
+              <div class="my-2 rounded-2xl blush-panel border border-[#ebd2d6] py-2 px-3">
+                ${renderCameraSvg(cam)}
+              </div>
+
+              <h3 class="font-bold text-base sm:text-lg text-[#533f3b] mt-2">${escapeHtml(cam.name)}</h3>
+
+              <div class="grid grid-cols-3 gap-2 mt-3 text-center">
+                <div class="rounded-2xl bg-[#faf4ef] border border-[#e6d3d7] py-2 px-1">
+                  <div class="text-[11px] font-semibold text-[#7d6864]">1 Day</div>
+                  <div class="text-sm font-extrabold text-[#533f3b]">${cam.prices[1].toLocaleString()}.-</div>
+                </div>
+                <div class="rounded-2xl bg-[#f6e1e4]/70 border border-[#e2bac2] py-2 px-1">
+                  <div class="text-[11px] font-semibold text-[#844f5a]">3 Day</div>
+                  <div class="text-sm font-extrabold text-[#844f5a]">${cam.prices[3].toLocaleString()}.-</div>
+                </div>
+                <div class="rounded-2xl bg-[#efe5e0] border border-[#d9c5bc] py-2 px-1">
+                  <div class="text-[11px] font-semibold text-[#5c4946]">5 Day</div>
+                  <div class="text-sm font-extrabold text-[#5c4946]">${cam.prices[5].toLocaleString()}.-</div>
+                </div>
+              </div>
+
+              <div class="mt-3.5 space-y-1.5">
+                <div class="text-[11px] font-bold text-[#6e5854]">อุปกรณ์ที่จะได้รับ:</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${accessoriesHtml}
+                </div>
+                ${
+                  cam.extraNote
+                    ? `<div class="mt-2 rounded-xl bg-amber-50/90 border border-amber-200 px-2.5 py-1.5 text-[11px] font-medium text-amber-900">
+                        ✦ ${escapeHtml(cam.extraNote)}
+                      </div>`
+                    : ''
+                }
+              </div>
+            </div>
+
+            <button
+              type="button"
+              data-select-camera="${cam.id}"
+              class="pera-btn mt-4 w-full py-2 px-3 rounded-2xl text-xs font-bold cursor-pointer ${
+                isSelected
+                  ? 'bg-[#9e6471] text-white shadow-xs'
+                  : 'bg-[#fffbfa] hover:bg-[#f6e1e4] text-[#6d5056] border-2 border-[#e4c3ca]'
+              }"
+            >
+              ${isSelected ? '✓ กำลังเลือกรุ่นนี้ในฟอร์มจอง' : 'เลือกรุ่นนี้เพื่อจองคิว'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-select-camera]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          const id = e.currentTarget.getAttribute('data-select-camera');
+          state.selectedCameraId = id;
+          document.getElementById('camera-select').value = id;
+          renderAll();
+          document.getElementById('booking-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
+    }
+
+    function renderFilmCatalog() {
+      const filmGrid = document.getElementById('film-grid');
+      filmGrid.innerHTML = INSTAX_FILMS.map((film) => {
+        const qty = film.id === 'plain' ? state.filmPlainQty : state.filmPatternedQty;
+        return `
+          <div class="rounded-2xl bg-[#fffbfa] border border-[#e5c4ca] p-4 flex items-center gap-3.5">
+            ${renderFilmSvg(film.id)}
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h3 class="font-bold text-sm sm:text-base text-[#533f3b]">${escapeHtml(film.title)}</h3>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#f6e1e4] text-[#844f5a]">
+                  กล่องละ ${film.price} บาท
+                </span>
+              </div>
+              <p class="text-xs text-[#735c58] leading-relaxed">${escapeHtml(film.desc)}</p>
+              <div class="pt-1 flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-[#9d5e6b]">เลือกแล้วในใบจอง: ${qty} กล่อง</span>
+                <button
+                  type="button"
+                  data-quick-add-film="${film.id}"
+                  class="pera-btn text-xs font-bold px-3 py-1 rounded-full bg-[#cbbcb4] hover:bg-[#b9a79e] text-[#4e3b36] cursor-pointer"
+                >
+                  + เพิ่ม 1 กล่อง
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      filmGrid.querySelectorAll('[data-quick-add-film]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const type = e.currentTarget.getAttribute('data-quick-add-film');
+          if (type === 'plain') state.filmPlainQty += 1;
+          if (type === 'patterned') state.filmPatternedQty += 1;
+          renderAll();
+          showToast('เพิ่มฟิล์ม Instax ลงในใบจองแล้ว', 'info');
+        });
+      });
+    }
+
+    function renderBookingFormState() {
+      const selectEl = document.getElementById('camera-select');
+      selectEl.innerHTML = CAMERAS.map(
+        (c) =>
+          `<option value="${c.id}" ${c.id === state.selectedCameraId ? 'selected' : ''}>${escapeHtml(c.name)} (1D ${c.prices[1]}.- / 3D ${c.prices[3]}.- / 5D ${c.prices[5]}.-)</option>`
+      ).join('');
+
+      const filterCamEl = document.getElementById('filter-camera');
+      const prevFilter = filterCamEl.value || 'ALL';
+      filterCamEl.innerHTML =
+        `<option value="ALL">ทุกรุ่นกล้อง</option>` +
+        CAMERAS.map(
+          (c) => `<option value="${c.id}" ${c.id === prevFilter ? 'selected' : ''}>${escapeHtml(c.name)}</option>`
+        ).join('');
+
+      const presets = [
+        { mode: '1', label: '1 Day' },
+        { mode: '3', label: '3 Day' },
+        { mode: '5', label: '5 Day' },
+        { mode: 'custom', label: 'กำหนดวันเอง' }
+      ];
+
+      const presetContainer = document.getElementById('duration-preset-buttons');
+      presetContainer.innerHTML = presets
+        .map((p) => {
+          const active = state.durationMode === p.mode;
+          return `
+            <button
+              type="button"
+              data-duration-mode="${p.mode}"
+              class="pera-btn py-2 px-2 rounded-xl text-xs font-bold border-2 cursor-pointer ${
+                active
+                  ? 'bg-[#9e6471] text-white border-[#864f5b] shadow-2xs'
+                  : 'bg-[#fffbfa] hover:bg-[#f6e1e4] text-[#5c4946] border-[#e5c4ca]'
+              }"
+            >
+              ${p.label}
+            </button>
+          `;
+        })
+        .join('');
+
+      presetContainer.querySelectorAll('[data-duration-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-duration-mode');
+          state.durationMode = mode;
+          if (mode === '1') state.endDate = state.startDate;
+          else if (mode === '3') state.endDate = addDaysISO(state.startDate, 2);
+          else if (mode === '5') state.endDate = addDaysISO(state.startDate, 4);
+          renderAll();
+        });
+      });
+
+      const startInput = document.getElementById('start-date');
+      const endInput = document.getElementById('end-date');
+      startInput.value = state.startDate;
+
+      const effectiveEnd = getEffectiveEndDate();
+      state.endDate = effectiveEnd;
+      endInput.value = effectiveEnd;
+
+      const isCustom = state.durationMode === 'custom';
+      endInput.readOnly = !isCustom;
+      endInput.classList.toggle('bg-[#f4ece8]', !isCustom);
+      endInput.classList.toggle('bg-[#fffbfa]', isCustom);
+      document.getElementById('end-date-hint').textContent = isCustom
+        ? '(เลือกวันคืนเองได้)'
+        : '(คำนวณอัตโนมัติ)';
+
+      const totalDays = diffDaysInclusive(state.startDate, effectiveEnd);
+      document.getElementById('mode-indicator').textContent = isCustom
+        ? `กำหนดเอง (${totalDays} วัน)`
+        : `แพ็กเกจ ${state.durationMode} Day`;
+
+      document.getElementById('qty-film-plain').textContent = state.filmPlainQty;
+      document.getElementById('qty-film-patterned').textContent = state.filmPatternedQty;
+
+      const designWrapper = document.getElementById('patterned-design-wrapper');
+      if (state.filmPatternedQty > 0) {
+        designWrapper.classList.remove('hidden');
+        document.getElementById('film-design-select').value = state.filmPatternDesign;
+      } else {
+        designWrapper.classList.add('hidden');
+      }
+
+      const cam = getCameraById(state.selectedCameraId);
+      const rentalPrice = calculateCameraRentalPrice(cam, totalDays);
+      const filmPrice = calculateFilmTotal(state.filmPlainQty, state.filmPatternedQty);
+      const grandTotal = rentalPrice + filmPrice;
+
+      document.getElementById('total-price-display').textContent = `${grandTotal.toLocaleString()} บาท`;
+      document.getElementById('payment-live-amount').textContent = `${grandTotal.toLocaleString()} บาท`;
+
+      const filmSummaryParts = [];
+      if (state.filmPlainQty > 0) {
+        filmSummaryParts.push(`ฟิล์มธรรมดา ×${state.filmPlainQty} (${state.filmPlainQty * 360}฿)`);
+      }
+      if (state.filmPatternedQty > 0) {
+        filmSummaryParts.push(
+          `ฟิล์มลาย ${state.filmPatternDesign} ×${state.filmPatternedQty} (${state.filmPatternedQty * 400}฿)`
+        );
+      }
+      document.getElementById('price-breakdown-text').textContent =
+        `ค่ากล้อง ${totalDays} วัน: ${rentalPrice.toLocaleString()}฿` +
+        (filmSummaryParts.length ? ` + ${filmSummaryParts.join(' + ')}` : ' • ไม่รวมฟิล์ม');
+
+      const overlaps = findOverlappingBookings(cam.id, state.startDate, effectiveEnd);
+      const overlapBox = document.getElementById('overlap-status-box');
+      const submitBtn = document.getElementById('submit-booking-btn');
+
+      if (overlaps.length === 0) {
+        overlapBox.className =
+          'rounded-2xl border-2 border-emerald-200 bg-emerald-50/90 p-3.5 text-xs text-emerald-900 space-y-1';
+        overlapBox.innerHTML = `
+          <div class="font-bold flex items-center gap-1.5 text-emerald-800">
+            <span>✅</span>
+            <span>คิวว่างสำหรับ ${escapeHtml(cam.name)} (${formatThaiDate(state.startDate)} – ${formatThaiDate(effectiveEnd)} • ${totalDays} วัน)</span>
+          </div>
+          <p class="text-emerald-700">ไม่ทับซ้อนกับคิวที่มีอยู่ สามารถกดยืนยันจองคิวได้ทันที</p>
+        `;
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+      } else {
+        const suggestion = findNextAvailableRange(cam.id, state.startDate, totalDays);
+        const conflictItems = overlaps
+          .map(
+            (ov) =>
+              `<li>• ชนกับคิวของคุณ <strong>${escapeHtml(ov.customerName)}</strong> (${formatThaiDate(ov.startDate)} – ${formatThaiDate(ov.endDate)}) — ${escapeHtml(ov.status)}</li>`
+          )
+          .join('');
+
+        overlapBox.className =
+          'rounded-2xl border-2 border-rose-200 bg-rose-50/90 p-3.5 text-xs text-rose-900 space-y-2';
+        overlapBox.innerHTML = `
+          <div class="font-bold flex items-center gap-1.5 text-rose-800">
+            <span>⚠️</span>
+            <span>พบวันชนกับคิวที่มีอยู่ — แนะนำวันว่างถัดไป</span>
+          </div>
+          <ul class="space-y-0.5 text-rose-700 pl-1">${conflictItems}</ul>
+          ${
+            suggestion
+              ? `
+            <div class="pt-1.5 flex flex-wrap items-center justify-between gap-2 border-t border-rose-200/80">
+              <span class="font-semibold text-rose-900">
+                วันว่างถัดไป (${totalDays} วัน): ${formatThaiDate(suggestion.startDate)} – ${formatThaiDate(suggestion.endDate)}
+              </span>
+              <button
+                type="button"
+                id="apply-next-available-btn"
+                class="pera-btn px-3 py-1 rounded-full bg-[#9e6471] hover:bg-[#87505c] text-white font-bold text-[11px] cursor-pointer"
+              >
+                ใช้วันว่างนี้เลย ✦
+              </button>
+            </div>
+          `
+              : `<p class="text-rose-700 font-medium">ไม่พบช่วงวันว่างภายใน 60 วันข้างหน้า</p>`
+          }
+        `;
+
+        const applyBtn = document.getElementById('apply-next-available-btn');
+        if (applyBtn && suggestion) {
+          applyBtn.addEventListener('click', () => {
+            state.startDate = suggestion.startDate;
+            state.endDate = suggestion.endDate;
+            renderAll();
+            showToast(`ปรับเป็นช่วงวันว่าง ${formatThaiDate(suggestion.startDate)} – ${formatThaiDate(suggestion.endDate)} แล้ว`, 'info');
+          });
+        }
+      }
+    }
+
+    function renderQueueBoard() {
+      const listEl = document.getElementById('queue-board-list');
+      const filterCam = document.getElementById('filter-camera').value;
+
+      const list = state.bookings.filter((b) => filterCam === 'ALL' || b.cameraId === filterCam);
+
+      if (!list.length) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 px-4 rounded-2xl border-2 border-dashed border-[#e5c4ca] bg-[#faf4ef] text-xs sm:text-sm text-[#7c6561]">
+            ยังไม่มีรายการคิวในหมวดนี้ ลองเพิ่มคิวใหม่หรือกด "จำลองคิวเข้าใหม่" ด้านบนได้เลย 📸
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = list
+        .map((b) => {
+          const cam = getCameraById(b.cameraId);
+          const statusObj = QUEUE_STATUSES.find((s) => s.key === b.status) || QUEUE_STATUSES[0];
+
+          const filmBadges = [];
+          if (b.filmPlainQty > 0) filmBadges.push(`ฟิล์มขาว ×${b.filmPlainQty}`);
+          if (b.filmPatternedQty > 0) {
+            filmBadges.push(`ฟิล์มลาย (${escapeHtml(b.filmPatternDesign || 'มีลาย')}) ×${b.filmPatternedQty}`);
+          }
+
+          const optionsHtml = QUEUE_STATUSES.map(
+            (st) => `<option value="${st.key}" ${b.status === st.key ? 'selected' : ''}>${st.key}</option>`
+          ).join('');
+
+          return `
+            <div class="rounded-2xl border border-[#ebd2d6] bg-gradient-to-r from-[#fffbfa] via-[#fdf3f5] to-[#faf4ef] p-4 space-y-2">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-bold text-sm sm:text-base text-[#533f3b]">${escapeHtml(cam.name)}</span>
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${statusObj.badgeClass}">
+                      ${escapeHtml(b.status)}
+                    </span>
+                    <span class="text-xs font-extrabold text-[#9b5866] bg-[#f6e1e4] px-2.5 py-0.5 rounded-full">
+                      รวม ${(b.totalPrice || 0).toLocaleString()} บาท (${b.days} วัน)
+                    </span>
+                  </div>
+
+                  <div class="text-xs text-[#6d5753] flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span>📅 <strong>${formatThaiDate(b.startDate)} – ${formatThaiDate(b.endDate)}</strong></span>
+                    <span>♡ <strong>${escapeHtml(b.customerName)}</strong> (${escapeHtml(b.customerIg)})</span>
+                  </div>
+
+                  ${
+                    filmBadges.length
+                      ? `<div class="flex flex-wrap gap-1.5 pt-0.5">
+                          ${filmBadges
+                            .map(
+                              (fb) =>
+                                `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white border border-[#dfc0c6] text-[#7c535b]">🎞️ ${fb}</span>`
+                            )
+                            .join('')}
+                        </div>`
+                      : ''
+                  }
+
+                  ${
+                    b.notes
+                      ? `<p class="text-[11px] text-[#7a635f] bg-white/80 rounded-xl px-2.5 py-1 border border-[#f0dce0] inline-block">💬 ${escapeHtml(b.notes)}</p>`
+                      : ''
+                  }
+                </div>
+
+                <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                  <select
+                    aria-label="เปลี่ยนสถานะคิว"
+                    data-status-id="${b.id}"
+                    class="rounded-xl border border-[#dfc0c6] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#5c4946] focus:outline-none focus:border-[#c48a96] cursor-pointer"
+                  >
+                    ${optionsHtml}
+                  </select>
+                  <button
+                    type="button"
+                    data-delete-id="${b.id}"
+                    class="pera-btn px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold cursor-pointer"
+                  >
+                    ลบ
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      listEl.querySelectorAll('[data-status-id]').forEach((sel) => {
+        sel.addEventListener('change', async (e) => {
+          const id = e.target.getAttribute('data-status-id');
+          const nextStatus = e.target.value;
+          const item = state.bookings.find((b) => b.id === id);
+          if (item) {
+            const cam = getCameraById(item.cameraId);
+            try {
+              await bookingsCol.doc(id).update({ status: nextStatus });
+              await pushCloudFeed(
+                `เปลี่ยนสถานะคิว <strong>${escapeHtml(cam.name)}</strong> (${escapeHtml(item.customerName)}) เป็น <strong>${escapeHtml(nextStatus)}</strong>`,
+                'STATUS'
+              );
+            } catch (err) {
+              console.error(err);
+              showToast('อัปเดตสถานะไม่สำเร็จ', 'warn');
+            }
+          }
+        });
+      });
+
+      listEl.querySelectorAll('[data-delete-id]').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          const id = e.currentTarget.getAttribute('data-delete-id');
+          const item = state.bookings.find((b) => b.id === id);
+          if (item) {
+            const cam = getCameraById(item.cameraId);
+            try {
+              await bookingsCol.doc(id).delete();
+              await pushCloudFeed(
+                `ลบคิว <strong>${escapeHtml(cam.name)}</strong> ของ ${escapeHtml(item.customerName)}`,
+                'DELETE'
+              );
+            } catch (err) {
+              console.error(err);
+              showToast('ลบรายการไม่สำเร็จ', 'warn');
+            }
+          }
+        });
+      });
+    }
+
+    function renderActivityFeed() {
+      const feedEl = document.getElementById('activity-feed-list');
+      if (!state.feeds.length) {
+        feedEl.innerHTML = `<div class="text-xs text-[#8d7672] py-4 text-center">ยังไม่มีความเคลื่อนไหว — ลองจองคิวหรือกดจำลองคิวเข้าใหม่ได้เลย</div>`;
+        return;
+      }
+
+      feedEl.innerHTML = state.feeds
+        .map(
+          (f) => `
+          <div class="flex items-start justify-between gap-3 text-xs rounded-2xl bg-[#faf4ef] border border-[#ebd5d9] px-3.5 py-2">
+            <div class="flex items-start gap-2 text-[#5c4946]">
+              <span class="px-1.5 py-0.5 rounded-md bg-[#f6e1e4] text-[#844f5a] font-bold text-[10px] shrink-0 mt-0.5">
+                ${escapeHtml(f.tag || 'LIVE')}
+              </span>
+              <span>${f.text}</span>
+            </div>
+            <span class="text-[11px] text-[#9a8480] shrink-0">${escapeHtml(f.time || '')}</span>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function renderPaymentSection() {
+      const p = state.payment;
+      document.getElementById('display-bank-name').textContent = p.bankName;
+      document.getElementById('display-account-number').textContent = p.accountNumber;
+      document.getElementById('display-account-name').textContent = p.accountName;
+      document.getElementById('display-payment-note').textContent = p.note;
+
+      const qrContainer = document.getElementById('qr-preview-container');
+      if (p.qrImage && p.qrImage.trim() !== '') {
+        qrContainer.innerHTML = `<img src="${escapeHtml(p.qrImage)}" alt="QR Code ชำระเงิน Pera Photo" class="w-full h-full object-contain rounded-xl" />`;
+      } else {
+        qrContainer.innerHTML = renderDefaultQrSvg();
+      }
+    }
+
+    function renderAll() {
+      renderStatsAndCatalog();
+      renderFilmCatalog();
+      renderBookingFormState();
+      renderQueueBoard();
+      renderActivityFeed();
+      renderPaymentSection();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const cls =
+        type === 'success'
+          ? 'bg-[#fffbfa] border-emerald-300 text-emerald-900'
+          : type === 'warn'
+          ? 'bg-[#fffbfa] border-amber-300 text-amber-900'
+          : 'bg-[#fffbfa] border-[#d6a3ae] text-[#533f3b]';
+      el.className = `toast-anim pointer-events-auto rounded-2xl border-2 px-4 py-3 text-xs font-bold shadow-lg flex items-center gap-2 ${cls}`;
+      el.innerHTML = `<span>📸</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2700);
+    }
+
+    // =========================================================================
+    // 8. ผูกอีเวนต์ฟอร์ม การจองคิว การจำลองคิว และการแก้ไขช่องทางชำระเงิน
+    // =========================================================================
+    function bindEvents() {
+      document.getElementById('camera-select').addEventListener('change', (e) => {
+        state.selectedCameraId = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('start-date').addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        state.startDate = e.target.value;
+        if (state.durationMode === '1') state.endDate = state.startDate;
+        else if (state.durationMode === '3') state.endDate = addDaysISO(state.startDate, 2);
+        else if (state.durationMode === '5') state.endDate = addDaysISO(state.startDate, 4);
+        else if (state.endDate < state.startDate) state.endDate = state.startDate;
+        renderAll();
+      });
+
+      document.getElementById('end-date').addEventListener('change', (e) => {
+        if (!e.target.value || state.durationMode !== 'custom') return;
+        let nextEnd = e.target.value;
+        if (nextEnd < state.startDate) {
+          nextEnd = state.startDate;
+          showToast('วันที่คืนต้องไม่ก่อนวันที่รับกล้อง', 'warn');
+        }
+        state.endDate = nextEnd;
+        renderAll();
+      });
+
+      document.querySelectorAll('[data-film-step]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [type, deltaStr] = btn.getAttribute('data-film-step').split(':');
+          const delta = Number(deltaStr);
+          if (type === 'plain') {
+            state.filmPlainQty = Math.max(0, state.filmPlainQty + delta);
+          } else if (type === 'patterned') {
+            state.filmPatternedQty = Math.max(0, state.filmPatternedQty + delta);
+          }
+          renderAll();
+        });
+      });
+
+      document.getElementById('film-design-select').addEventListener('change', (e) => {
+        state.filmPatternDesign = e.target.value;
+        renderBookingFormState();
+      });
+
+      document.getElementById('filter-camera').addEventListener('change', renderQueueBoard);
+
+      // บันทึกคิวใหม่ขึ้น Cloud Firestore
+      document.getElementById('booking-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const cam = getCameraById(state.selectedCameraId);
+        const startDate = state.startDate;
+        const endDate = getEffectiveEndDate();
+        const totalDays = diffDaysInclusive(startDate, endDate);
+        const customerName = document.getElementById('customer-name').value.trim();
+        const customerIg = document.getElementById('customer-ig').value.trim();
+        const notes = document.getElementById('booking-notes').value.trim();
+
+        if (!customerName || !customerIg) {
+          showToast('กรุณากรอกชื่อผู้จองและ IG ให้ครบถ้วน', 'warn');
+          return;
+        }
+
+        const overlaps = findOverlappingBookings(cam.id, startDate, endDate);
+        if (overlaps.length > 0) {
+          showToast('ช่วงวันดังกล่าวชนกับคิวที่มีอยู่ กรุณาเลือกวันว่างถัดไป', 'warn');
+          renderBookingFormState();
+          return;
+        }
+
+        const rentalPrice = calculateCameraRentalPrice(cam, totalDays);
+        const filmPrice = calculateFilmTotal(state.filmPlainQty, state.filmPatternedQty);
+        const totalPrice = rentalPrice + filmPrice;
+
+        const submitBtn = document.getElementById('submit-booking-btn');
+        submitBtn.disabled = true;
+
+        try {
+          await bookingsCol.add({
+            cameraId: cam.id,
+            startDate,
+            endDate,
+            days: totalDays,
+            filmPlainQty: state.filmPlainQty,
+            filmPatternedQty: state.filmPatternedQty,
+            filmPatternDesign: state.filmPatternDesign,
+            rentalPrice,
+            filmPrice,
+            totalPrice,
+            customerName,
+            customerIg: customerIg.startsWith('@') ? customerIg : `@${customerIg}`,
+            notes,
+            status: 'รอยืนยันคิว',
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            createdMs: Date.now()
+          });
+
+          const filmNote =
+            state.filmPlainQty || state.filmPatternedQty
+              ? ` + ฟิล์ม Instax (${totalPrice.toLocaleString()}฿)`
+              : ` (${totalPrice.toLocaleString()}฿)`;
+
+          await pushCloudFeed(
+            `คิวใหม่! <strong>${escapeHtml(customerName)}</strong> (${escapeHtml(customerIg)}) จอง <strong>${escapeHtml(cam.name)}</strong> ${totalDays} วัน${filmNote}`,
+            'NEW QUEUE'
+          );
+
+          document.getElementById('customer-name').value = '';
+          document.getElementById('customer-ig').value = '';
+          document.getElementById('booking-notes').value = '';
+          state.filmPlainQty = 0;
+          state.filmPatternedQty = 0;
+          renderAll();
+          showToast(`จองคิว ${cam.name} และซิงค์ข้ามทุกเครื่องแล้ว ☁️`, 'success');
+        } catch (err) {
+          console.error('Submit booking error:', err);
+          showToast('บันทึกคิวไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตหรือ Firestore Rules', 'warn');
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      // ปุ่มจำลองคิวเข้าใหม่ขึ้น Cloud
+      document.getElementById('btn-simulate-live').addEventListener('click', async () => {
+        const mockCustomers = [
+          { name: 'น้องพาย', ig: '@pie.pera' },
+          { name: 'คุณเฌอแตม', ig: '@chertam.instax' },
+          { name: 'น้องอันดา', ig: '@anda.film' },
+          { name: 'คุณบีม', ig: '@beam.canon' }
+        ];
+        const presetDays = [1, 3, 5];
+
+        let chosenCam = CAMERAS[0];
+        let chosenDays = 3;
+        let chosenStart = addDaysISO(todayISO, 1);
+
+        for (let attempt = 0; attempt < 30; attempt++) {
+          const c = CAMERAS[Math.floor(Math.random() * CAMERAS.length)];
+          const d = presetDays[Math.floor(Math.random() * presetDays.length)];
+          const s = addDaysISO(todayISO, Math.floor(Math.random() * 12));
+          const e = addDaysISO(s, d - 1);
+          if (findOverlappingBookings(c.id, s, e).length === 0) {
+            chosenCam = c;
+            chosenDays = d;
+            chosenStart = s;
+            break;
+          }
+        }
+
+        const chosenEnd = addDaysISO(chosenStart, chosenDays - 1);
+        const person = mockCustomers[Math.floor(Math.random() * mockCustomers.length)];
+        const addFilmPlain = Math.random() < 0.4 ? 1 : 0;
+        const addFilmPattern = Math.random() < 0.35 ? 1 : 0;
+        const design = PATTERNED_DESIGNS[Math.floor(Math.random() * PATTERNED_DESIGNS.length)];
+        const rentalPrice = calculateCameraRentalPrice(chosenCam, chosenDays);
+        const filmPrice = calculateFilmTotal(addFilmPlain, addFilmPattern);
+
+        try {
+          await bookingsCol.add({
+            cameraId: chosenCam.id,
+            startDate: chosenStart,
+            endDate: chosenEnd,
+            days: chosenDays,
+            filmPlainQty: addFilmPlain,
+            filmPatternedQty: addFilmPattern,
+            filmPatternDesign: design,
+            rentalPrice,
+            filmPrice,
+            totalPrice: rentalPrice + filmPrice,
+            customerName: person.name,
+            customerIg: person.ig,
+            notes: 'จำลองคิวเข้าสดข้ามเครื่อง Pera Photo',
+            status: 'รอยืนยันคิว',
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            createdMs: Date.now()
+          });
+
+          await pushCloudFeed(
+            `⚡ คิวเข้าสด! <strong>${escapeHtml(person.name)}</strong> (${escapeHtml(person.ig)}) จอง <strong>${escapeHtml(chosenCam.name)}</strong> ${chosenDays} วัน`,
+            'LIVE SIM'
+          );
+          showToast(`จำลองคิว ${chosenCam.name} ขึ้น Cloud แล้ว`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('จำลองคิวไม่สำเร็จ', 'warn');
+        }
+      });
+
+      // คัดลอกเลขบัญชี
+      document.getElementById('copy-account-btn').addEventListener('click', async () => {
+        const acc = state.payment.accountNumber || '';
+        try {
+          await navigator.clipboard.writeText(acc);
+          showToast(`คัดลอกเลขบัญชี ${acc} แล้ว 📋`, 'success');
+        } catch {
+          showToast(`เลขบัญชี: ${acc}`, 'info');
+        }
+      });
+
+      // เปิด/ปิดฟอร์มแก้ไขช่องทางการชำระเงิน
+      const editForm = document.getElementById('payment-edit-form');
+      document.getElementById('toggle-edit-payment-btn').addEventListener('click', () => {
+        const isHidden = editForm.classList.contains('hidden');
+        if (isHidden) {
+          document.getElementById('edit-bank-name').value = state.payment.bankName || '';
+          document.getElementById('edit-account-number').value = state.payment.accountNumber || '';
+          document.getElementById('edit-account-name').value = state.payment.accountName || '';
+          document.getElementById('edit-qr-url').value = state.payment.qrImage || '';
+          document.getElementById('edit-payment-note').value = state.payment.note || '';
+          editForm.classList.remove('hidden');
+        } else {
+          editForm.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('close-edit-payment-btn').addEventListener('click', () => {
+        editForm.classList.add('hidden');
+      });
+
+      // อัปโหลดไฟล์รูป QR Code
+      document.getElementById('edit-qr-file').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const compressedDataUrl = await compressImageToDataUrl(file, 480);
+          document.getElementById('edit-qr-url').value = compressedDataUrl;
+          showToast('เตรียมรูป QR Code เรียบร้อย กดบันทึกเพื่อซิงค์ทุกเครื่อง', 'info');
+        } catch (err) {
+          console.error(err);
+          showToast('ไม่สามารถอ่านไฟล์รูปภาพได้', 'warn');
+        }
+      });
+
+      document.getElementById('reset-qr-default-btn').addEventListener('click', () => {
+        document.getElementById('edit-qr-url').value = '';
+        document.getElementById('edit-qr-file').value = '';
+        showToast('รีเซ็ตรูป QR เป็นค่าเริ่มต้น กดบันทึกเพื่ออัปเดต', 'info');
+      });
+
+      // บันทึกข้อมูลช่องทางการชำระเงินขึ้น Firestore
+      editForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const updatedPayment = {
+          bankName: document.getElementById('edit-bank-name').value.trim() || DEFAULT_PAYMENT.bankName,
+          accountNumber: document.getElementById('edit-account-number').value.trim() || DEFAULT_PAYMENT.accountNumber,
+          accountName: document.getElementById('edit-account-name').value.trim() || DEFAULT_PAYMENT.accountName,
+          qrImage: document.getElementById('edit-qr-url').value.trim(),
+          note: document.getElementById('edit-payment-note').value.trim() || DEFAULT_PAYMENT.note,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        try {
+          await paymentDocRef.set(updatedPayment, { merge: true });
+          await pushCloudFeed('อัปเดตข้อมูลช่องทางการชำระเงิน / รูป QR Code ใหม่ 💸', 'PAYMENT');
+          editForm.classList.add('hidden');
+          showToast('บันทึกช่องทางการชำระเงินและซิงค์ทุกเครื่องแล้ว 💸', 'success');
+        } catch (err) {
+          console.error('Save payment error:', err);
+          showToast('บันทึกข้อมูลชำระเงินไม่สำเร็จ (รูปอาจมีขนาดใหญ่เกินไป)', 'warn');
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      renderAll();
+      startCrossDeviceSync();
+    });
+  </script>
+</body>
+</html>
