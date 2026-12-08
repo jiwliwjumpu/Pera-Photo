@@ -1497,18 +1497,7 @@
     }
 
     function renderPaymentSection() {
-      const p = state.payment;
-      document.getElementById('display-bank-name').textContent = p.bankName;
-      document.getElementById('display-account-number').textContent = p.accountNumber;
-      document.getElementById('display-account-name').textContent = p.accountName;
-      document.getElementById('display-payment-note').textContent = p.note;
-
-      const qrContainer = document.getElementById('qr-preview-container');
-      if (p.qrImage && p.qrImage.trim() !== '') {
-        qrContainer.innerHTML = `<img src="${escapeHtml(p.qrImage)}" alt="QR Code ชำระเงิน Pera Photo" class="w-full h-full object-contain rounded-xl" />`;
-      } else {
-        qrContainer.innerHTML = renderDefaultQrSvg();
-      }
+      
     }
 
     function renderAll() {
