@@ -1749,7 +1749,6 @@
           document.getElementById('edit-bank-name').value = state.payment.bankName || '';
           document.getElementById('edit-account-number').value = state.payment.accountNumber || '';
           document.getElementById('edit-account-name').value = state.payment.accountName || '';
-          document.getElementById('edit-qr-url').value = state.payment.qrImage || '';
           document.getElementById('edit-payment-note').value = state.payment.note || '';
           editForm.classList.remove('hidden');
         } else {
@@ -1775,11 +1774,7 @@
         }
       });
 
-      document.getElementById('reset-qr-default-btn').addEventListener('click', () => {
-        document.getElementById('edit-qr-url').value = '';
-        document.getElementById('edit-qr-file').value = '';
-        showToast('รีเซ็ตรูป QR เป็นค่าเริ่มต้น กดบันทึกเพื่ออัปเดต', 'info');
-      });
+      
 
       // บันทึกข้อมูลช่องทางการชำระเงินขึ้น Firestore
       editForm.addEventListener('submit', async (e) => {
@@ -1788,19 +1783,18 @@
           bankName: document.getElementById('edit-bank-name').value.trim() || DEFAULT_PAYMENT.bankName,
           accountNumber: document.getElementById('edit-account-number').value.trim() || DEFAULT_PAYMENT.accountNumber,
           accountName: document.getElementById('edit-account-name').value.trim() || DEFAULT_PAYMENT.accountName,
-          qrImage: document.getElementById('edit-qr-url').value.trim(),
           note: document.getElementById('edit-payment-note').value.trim() || DEFAULT_PAYMENT.note,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         };
 
         try {
           await paymentDocRef.set(updatedPayment, { merge: true });
-          await pushCloudFeed('อัปเดตข้อมูลช่องทางการชำระเงิน / รูป QR Code ใหม่ 💸', 'PAYMENT');
+          await pushCloudFeed('อัปเดตข้อมูลช่องทางการชำระเงิน', 'PAYMENT');
           editForm.classList.add('hidden');
           showToast('บันทึกช่องทางการชำระเงินและซิงค์ทุกเครื่องแล้ว 💸', 'success');
         } catch (err) {
           console.error('Save payment error:', err);
-          showToast('บันทึกข้อมูลชำระเงินไม่สำเร็จ (รูปอาจมีขนาดใหญ่เกินไป)', 'warn');
+          showToast('บันทึกข้อมูลชำระเงินไม่สำเร็จ (กรุณาลองใหม่อีกครั้ง)', 'warn');
         }
       });
     }
