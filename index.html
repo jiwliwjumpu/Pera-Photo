@@ -442,7 +442,7 @@
       </div>
     </div>
 
-    <!-- หมวดที่ 4: ช่องทางการชำระเงิน (แก้ไขรูป QR และข้อมูลบัญชีเองได้ + ซิงค์ข้ามเครื่อง) -->
+    <!-- หมวดที่ 4: ช่องทางการชำระเงิน (เลขบัญชีธนาคาร + ส่งสลิป LINE @442pbumt + ซิงค์ข้ามเครื่อง) -->
     <section id="payment-section" class="rounded-3xl blush-panel border-2 border-[#e7c7cd] p-5 sm:p-7 space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e3c1c8] pb-4">
         <div class="space-y-1">
@@ -465,27 +465,7 @@
           <span>แก้ไขช่องทางชำระเงิน / เปลี่ยนรูป QR</span>
         </button>
       </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        <!-- การ์ดแสดง QR Code -->
-        <div class="lg:col-span-5 flex flex-col items-center">
-          <div class="w-full max-w-xs rounded-3xl bg-[#fffbfa] border-2 border-[#e5c2c8] p-5 shadow-sm flex flex-col items-center text-center space-y-3">
-            <div class="text-xs font-bold text-[#7c535b] bg-[#f6e1e4] px-3 py-1 rounded-full">
-              สแกน QR เพื่อชำระค่าเช่า / ฟิล์ม
-            </div>
-
-            <div id="qr-preview-container" class="w-56 h-56 rounded-2xl bg-white border-2 border-dashed border-[#dfc0c6] flex items-center justify-center overflow-hidden p-2">
-              <!-- แสดงรูป QR ที่อัปโหลด หรือ QR Default -->
-            </div>
-
-            <div class="text-xs font-bold text-[#9b5866]">
-              ยอดที่ต้องโอนตามใบจอง: <span id="payment-live-amount" class="underline">0 บาท</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- รายละเอียดบัญชี + แผงแก้ไข -->
-        <div class="lg:col-span-7 space-y-4">
+      
           <div class="rounded-3xl bg-[#fffbfa] border-2 border-[#e5c2c8] p-5 space-y-3">
             <div class="flex items-center justify-between flex-wrap gap-2">
               <span id="display-bank-name" class="text-base sm:text-lg font-extrabold text-emerald-700">
@@ -512,21 +492,32 @@
               </button>
             </div>
 
-            <div class="space-y-1 text-xs sm:text-sm text-[#5c4946]">
-              <div>
-                <span class="text-[#7c6561]">ชื่อบัญชี:</span>
-                <strong id="display-account-name" class="text-[#533f3b]">อรนิภา ศุระศรางค์</strong>
-              </div>
-              <div id="display-payment-note" class="text-xs text-[#7c6561] pt-1">
-                โอนแล้วส่งสลิปทาง IG เพื่อยืนยันคิวเช่ากล้องของ Pera Photo ได้เลยค่ะ 📸
-              </div>
+                      <div class="space-y-2 text-xs sm:text-sm text-[#5c4946]">
+            <div>
+              <span class="text-[#7c6561]">ชื่อบัญชี:</span>
+              <strong id="display-account-name" class="text-[#533f3b]">อรนิภา ศุระศรางค์</strong>
             </div>
+            <div class="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div id="display-payment-note" class="text-xs text-[#7c6561]">
+                โอนแล้วส่งสลิปทาง LINE @442pbumt เพื่อยืนยันคิวเช่ากล้องของ Pera Photo ได้เลยค่ะ 📸
+              </div>
+              <a
+                href="https://line.me/R/ti/p/@442pbumt"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="pera-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs shrink-0 self-start sm:self-center"
+              >
+                <span>💬</span>
+                <span>ส่งสลิป LINE @442pbumt</span>
+              </a>
+            </div>
+           </div>
           </div>
 
-          <!-- ฟอร์มแก้ไขช่องทางการชำระเงินและอัปโหลดรูป QR (ซ่อนอยู่จนกว่าจะกดแก้ไข) -->
+          <!-- ฟอร์มแก้ไขช่องทางการชำระเงิน (ซ่อนอยู่จนกว่าจะกดแก้ไข) -->
           <form id="payment-edit-form" class="hidden rounded-3xl bg-[#fffbfa] border-2 border-[#b87684] p-5 space-y-3.5 shadow-md">
             <div class="flex items-center justify-between border-b border-[#f0dce0] pb-2">
-              <span class="text-sm font-bold text-[#533f3b]">✏️ แก้ไขข้อมูลช่องทางการชำระเงิน & รูป QR</span>
+              <span class="text-sm font-bold text-[#533f3b]">✏️ แก้ไขข้อมูลบัญชีธนาคาร</span>
               <button
                 id="close-edit-payment-btn"
                 type="button"
@@ -563,24 +554,6 @@
                 />
               </div>
               <div>
-                <label class="block text-xs font-bold text-[#5c4946] mb-1">อัปโหลดรูป QR Code ใหม่</label>
-                <input
-                  type="file"
-                  id="edit-qr-file"
-                  accept="image/*"
-                  class="w-full rounded-xl border border-[#dfc0c6] bg-[#faf4ef] px-2.5 py-1.5 text-xs text-[#533f3b] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#f6e1e4] file:text-[#7c535b]"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-[#5c4946] mb-1">หรือวางลิงก์รูปภาพ QR (URL)</label>
-              <input
-                type="text"
-                id="edit-qr-url"
-                placeholder="https://... (ถ้าอัปโหลดไฟล์ด้านบน ช่องนี้จะอัปเดตให้อัตโนมัติ)"
-                class="w-full rounded-xl border border-[#dfc0c6] bg-[#faf4ef] px-3 py-2 text-xs font-medium text-[#533f3b]"
-              />
             </div>
 
             <div>
@@ -593,13 +566,7 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
-              <button
-                id="reset-qr-default-btn"
-                type="button"
-                class="pera-btn px-3 py-2 rounded-xl bg-white border border-[#dfc0c6] text-xs font-semibold text-[#6d5450] cursor-pointer"
-              >
-                ใช้ QR ค่าเริ่มต้น
-              </button>
+              
               <button
                 type="submit"
                 class="pera-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer"
