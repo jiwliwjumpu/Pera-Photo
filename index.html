@@ -1759,23 +1759,7 @@
       document.getElementById('close-edit-payment-btn').addEventListener('click', () => {
         editForm.classList.add('hidden');
       });
-
-      // อัปโหลดไฟล์รูป QR Code
-      document.getElementById('edit-qr-file').addEventListener('change', async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        try {
-          const compressedDataUrl = await compressImageToDataUrl(file, 480);
-          document.getElementById('edit-qr-url').value = compressedDataUrl;
-          showToast('เตรียมรูป QR Code เรียบร้อย กดบันทึกเพื่อซิงค์ทุกเครื่อง', 'info');
-        } catch (err) {
-          console.error(err);
-          showToast('ไม่สามารถอ่านไฟล์รูปภาพได้', 'warn');
-        }
-      });
-
       
-
       // บันทึกข้อมูลช่องทางการชำระเงินขึ้น Firestore
       editForm.addEventListener('submit', async (e) => {
         e.preventDefault();
